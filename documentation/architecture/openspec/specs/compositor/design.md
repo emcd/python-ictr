@@ -45,9 +45,12 @@ when Rich is unavailable.
 **`prefix_incision_ratio: float`** — Fraction of width (0.0–1.0). If prefix
 exceeds this ratio, the summary goes on a new line. Default: `0.3`.
 
-**`exception_format: str`** — Template with `{name}` and `{message}`
-placeholders. Default: `'[ {name} ] {message}'`. Flexible: `'{message}'`
-(untyped), `'{name}: {message}'` (Python-style), etc.
+**`template: str`** (on `ExceptionsConfiguration`) — Template with
+`{name}`, `{qname}`, `{mname}`, `{fqname}`, and `{message}` placeholders.
+Default: `'[{name}] {message}'`. Flexible: `'{message}'` (untyped),
+`'{name}: {message}'` (Python-style), etc. For exception groups,
+`{message}` is `str(exception)`, which includes the interpreter's member
+count, e.g. `(3 sub-exceptions)`.
 
 **`details_separator: str`** — Separator between summary and details, and
 between subsequent details. Default: `'\n\n'`.
@@ -79,21 +82,28 @@ reporters don't implicitly convert exceptions into details.
 
 ### Rendering Strategy
 
-1. **Summary line**: Render the group itself with count
-   - Format: `"{ExceptionType}: {message} ({count} exceptions)"`
+1. **Summary line**: Render the group itself via the exception template
+   - `{message}` is `str(exception)`, so the summary already carries the
+     interpreter's member count, e.g. `(3 sub-exceptions)`; we do not recount
 2. **Group exceptions as implicit details**: Each sub-exception rendered
-   before user-provided details, preserving nesting with indentation
+   before user-provided details, preserving nesting with two-space
+   indentation per level
 3. **User details**: Rendered after all group exceptions
+
+In plain mode, catenated exceptions (`__cause__`/`__context__`) render
+following the summary under `Direct cause:` / `Implicit context:` labels,
+whether or not they belong to a group. Rich mode uses its native cause
+wording instead.
 
 ### Example Output
 
 ```
-ictr| ExceptionGroup: outer (3 exceptions)
-      ValueError: error 1
-      ExceptionGroup: inner (2 exceptions)
-        KeyError: error 2a
-        TypeError: error 2b
-      RuntimeError: error 3
+ictr| [ExceptionGroup] outer (3 sub-exceptions)
+      [ValueError] error 1
+      [ExceptionGroup] inner (2 sub-exceptions)
+        [KeyError] 'error 2a'
+        [TypeError] error 2b
+      [RuntimeError] error 3
 
       Additional context
 ```
@@ -106,7 +116,8 @@ Custom compact formatting using `traceback.extract_tb()`:
 - Walk traceback frames manually
 - Format: location (file:line), function name, code line
 - Truncate long paths from left: `"...file.py:123"`
-- Handle chained exceptions (`__cause__`, `__context__`) recursively
+- Handle catenated exceptions (`__cause__`, `__context__`) recursively,
+  labeled `Direct cause:` and `Implicit context:`
 
 ### Rich Mode
 
@@ -115,6 +126,8 @@ Use `rich.traceback.Traceback.from_exception()` with `Console(width=N)`:
 - Intelligent wrapping preserves structure even at narrow widths
 - Beautiful rendering with colors, boxes, syntax highlighting
 - Capture output with `console.capture()`
+- Groups and catenated exceptions render through `Traceback` even when
+  stacktraces are disabled, since Rich renders members and chains natively
 
 ### Inspection Stacks
 
@@ -132,4 +145,7 @@ construction works with Rich:
 - **Very narrow terminal** (columns_count < prefix length): Wrap prefix,
   summary on separate line
 - **Exception with empty message**: Show type name only
-- **ExceptionGroup with no exceptions**: Treat as regular exception
+- **Empty exception group**: Impossible; the constructor rejects empty
+  exception sequences
+- **Cyclic catenation**: Renders a `(recursive reference)` marker instead
+  of recursing indefinitely

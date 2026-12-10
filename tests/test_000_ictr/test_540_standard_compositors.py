@@ -343,3 +343,21 @@ class Test_300_Exception_Handling:
             address = 'a', content = content, flavor = 'n' )
         result = compositor( control, record )
         assert '[ValueError] summary' in result
+
+
+    def test_320_exception_group_detail( self ):
+        ''' Group members render before user details. '''
+        compositor = _compositors.Compositor()
+        control = MagicMock( spec = _printers.TextualizationControl )
+        control.colorize = False
+        control.columns_max = None
+        group = ExceptionGroup(
+            'outer', [ ValueError('aaa'), TypeError('bbb') ] )
+        content = _records.MessageContent(
+            summary = 'msg', details = ( group, 'after' ) )
+        record = _records.Record(
+            address = 'a', content = content, flavor = 'n' )
+        result = compositor( control, record )
+        assert '[ExceptionGroup] outer (2 sub-exceptions)' in result
+        assert result.index( '[ValueError] aaa' ) < result.index( 'after' )
+        assert result.index( '[TypeError] bbb' ) < result.index( 'after' )

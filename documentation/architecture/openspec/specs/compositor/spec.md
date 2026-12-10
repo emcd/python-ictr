@@ -81,10 +81,13 @@ The system SHALL render exception tracebacks with stack traces.
 - **WHEN** an `errorx` or `abortx` record is composited with an active exception
 - **THEN** the traceback is rendered showing file, line, and code for each frame
 
-#### Scenario: Chained exceptions
-- **WHEN** an exception has `__cause__` or `__context__`
-- **THEN** the chained exception is rendered with appropriate labeling
+#### Scenario: Catenated exceptions
+- **WHEN** an exception has `__cause__` or an unsuppressed `__context__`
+- **THEN** in plain mode the catenated exception is rendered under a
+  `Direct cause:` or `Implicit context:` label, indented one level; in
+  Rich mode Rich's native cause wording is used
 
 #### Scenario: Exception groups
-- **WHEN** a `BaseExceptionGroup` is the summary
-- **THEN** group members are rendered with nesting preservation
+- **WHEN** an exception being rendered is a `BaseExceptionGroup`
+- **THEN** the summary includes the interpreter's member count and members
+  are rendered with nesting preservation (two-space indentation per level)
