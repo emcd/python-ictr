@@ -45,7 +45,7 @@
    :target: https://pypi.org/project/ictr/
 
 
-🖋️ **Ictr** is a system for logging and debug printing in Python applications.
+🪶 **Ictr** is a system for logging and debug printing in Python applications.
 It provides a clean, type-safe API for emitting diagnostic messages with
 minimal boilerplate, featuring standard message flavors, hierarchical trace
 levels for debugging depth, automatic exception tracebacks, and optional rich
