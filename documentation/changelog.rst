@@ -23,6 +23,15 @@ Release Notes
 
 .. towncrier release notes start
 
+ictr 1.0a3 (2026-12-19)
+=======================
+
+Enhancements
+------------
+
+- Standard linearizers now render exception chains and exception groups. Plain mode appends ``Direct cause:`` and ``Implicit context:`` sections for chained exceptions and recursively expands ``BaseExceptionGroup`` members with nesting indentation and member counts. Rich mode routes groups and chains through ``rich.traceback.Traceback`` even when stacktraces are disabled. Member stacktraces render only with ``recursive_stacktraces`` enabled.
+
+
 ictr 1.0a2 (2026-10-23)
 =======================
 
